@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rodrigo Cáceres | Programador con APIs de IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--lime:#b6ff3b;--cyan:#22d3ee;--violet:#a78bfa;--bg:#05070a}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:#e8eef5;overflow-x:hidden}
+@media (pointer:fine){body{cursor:none}}
+canvas#fx{position:fixed;inset:0;z-index:0;pointer-events:none}
+.dot{position:fixed;width:12px;height:12px;border-radius:50%;background:var(--lime);pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+.ring-c{position:fixed;width:40px;height:40px;border:2px solid var(--lime);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .25s,height .25s,background .25s}
+.ring-c.hover{width:70px;height:70px;background:rgba(182,255,59,.12)}
+@media (pointer:coarse){.dot,.ring-c{display:none}}
+main{position:relative;z-index:1}
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:90px 22px;gap:28px;position:relative}
+
+/* Intro */
+#intro{position:fixed;inset:0;z-index:10000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity 1s,visibility 1s}
+#intro.gone{opacity:0;visibility:hidden}
+#intro h2{font-family:Orbitron,sans-serif;font-size:1.3rem;letter-spacing:.2em;color:var(--lime);animation:flick 2s infinite}
+@keyframes flick{0%,100%{opacity:1}50%{opacity:.4}}
+.btn-enter{font-family:Orbitron,sans-serif;background:transparent;border:2px solid var(--lime);color:var(--lime);padding:16px 34px;border-radius:40px;font-size:1rem;cursor:pointer;box-shadow:0 0 25px rgba(182,255,59,.4);transition:.3s}
+.btn-enter:hover{background:var(--lime);color:#000;box-shadow:0 0 60px var(--lime)}
+
+/* Botón de sonido */
+.sound{position:fixed;top:18px;right:18px;z-index:100;width:48px;height:48px;border-radius:50%;border:1px solid var(--lime);background:rgba(0,0,0,.5);color:var(--lime);font-size:1.2rem;cursor:pointer;backdrop-filter:blur(8px)}
+
+/* Hero */
+.hero{text-align:center}
+.photo-wrap{position:relative;width:min(260px,60vw);height:min(260px,60vw);transition:transform .15s ease-out}
+.photo-wrap img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 20%;border:3px solid var(--lime);box-shadow:0 0 50px rgba(182,255,59,.45)}
+.orbit{position:absolute;inset:-18px;border-radius:50%;border:2px dashed var(--cyan);animation:spin 14s linear infinite}
+.orbit::after{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;border-radius:50%;background:var(--cyan);box-shadow:0 0 16px var(--cyan)}
+.orbit.b{inset:-38px;border-color:rgba(167,139,250,.35);animation-duration:22s;animation-direction:reverse}
+.orbit.b::after{background:var(--violet);box-shadow:0 0 16px var(--violet)}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{font-family:Orbitron,sans-serif;font-weight:900;font-size:clamp(1.9rem,6vw,4.2rem);line-height:1.1;background:linear-gradient(90deg,var(--lime),var(--cyan),var(--violet),var(--lime));background-size:300% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:grad 6s linear infinite}
+@keyframes grad{to{background-position:300% center}}
+.role{font-family:Orbitron,sans-serif;color:var(--cyan);letter-spacing:.06em;font-size:clamp(.8rem,2.5vw,1.1rem);min-height:1.6em}
+.role::after{content:"▍";color:var(--lime);animation:blink 1s steps(2) infinite;margin-left:4px}
+@keyframes blink{50%{opacity:0}}
+.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:50px;font-weight:600;text-decoration:none;color:#fff;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-4px) scale(1.04)}
+.btn::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-100%)}
+.btn:hover::before{transform:translateX(100%);transition:transform .7s}
+.btn-wa{background:linear-gradient(135deg,#25d366,#128c7e);box-shadow:0 10px 30px rgba(37,211,102,.35)}
+.btn-mail{background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 10px 30px rgba(34,211,238,.3)}
+
+/* Contenido */
+.title{font-family:Orbitron,sans-serif;font-size:clamp(1.5rem,4vw,2.4rem);color:var(--lime);text-align:center;text-shadow:0 0 20px rgba(182,255,59,.5)}
+.about{max-width:760px;font-size:1.05rem;line-height:1.85;color:#c7d2de;text-align:justify}
+.about p+p{margin-top:16px}
+.about strong{color:var(--cyan)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;width:min(1100px,100%)}
+.card{position:relative;padding:28px;border-radius:22px;background:rgba(255,255,255,.05);border:1px solid rgba(182,255,59,.2);backdrop-filter:blur(14px);transition:transform .3s,box-shadow .3s,border-color .3s,opacity .9s}
+.card:hover{transform:translateY(-8px);border-color:var(--lime);box-shadow:0 20px 60px rgba(182,255,59,.18)}
+.card .ic{font-size:2rem;margin-bottom:12px}
+.card h3{font-family:Orbitron,sans-serif;font-size:.95rem;color:#fff;margin-bottom:10px}
+.card p{color:#aab6c4;font-size:.95rem;line-height:1.6}
+.card .tag{display:inline-block;margin-top:14px;font-size:.75rem;color:#000;background:var(--lime);padding:4px 10px;border-radius:20px;font-weight:600}
+
+.contact{text-align:center}
+.contact p{color:#aab6c4;font-size:1.05rem;max-width:600px;line-height:1.7}
+
+/* Aparición al hacer scroll */
+.reveal{opacity:0;transform:translateY(50px);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.card.reveal.in:hover{transform:translateY(-8px)}
+footer{padding:40px 20px;text-align:center;color:#667;font-size:.85rem;position:relative;z-index:1}
+</style>
+</head>
+<body>
+
+<canvas id="fx"></canvas>
+<div class="dot"></div>
+<div class="ring-c"></div>
+
+<div id="intro">
+  <h2>SISTEMA LISTO</h2>
+  <button class="btn-enter" id="enter">ENTRAR 🔊</button>
+</div>
+
+<button class="sound" id="snd" title="Sonido">🔊</button>
+
+<main>
+  <section class="hero">
+    <div class="photo-wrap" id="pw">
+      <div class="orbit"></div>
+      <div class="orbit b"></div>
+      <img src="https://i.ibb.co/wZbP7B1D/IMG20261013204539.jpg" alt="Rodrigo Cáceres">
+    </div>
+    <h1>RODRIGO CÁCERES</h1>
+    <div class="role" id="role"></div>
+    <div class="btns">
+      <a class="btn btn-wa" href="https://wa.me/595987208239?text=Hola%20Rodrigo%2C%20vi%20tu%20web%20y%20quiero%20info" target="_blank" rel="noopener">💬 Escríbeme por WhatsApp</a>
+      <a class="btn btn-mail" href="mailto:rodrigocc900@gmail.com">✉️ Enviar email</a>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <h2 class="title">SOBRE MÍ</h2>
+    <div class="about">
+      <p>Soy <strong>Rodrigo Cáceres</strong>, programador especializado en <strong>APIs de inteligencia artificial</strong>. Me dedico a convertir ideas y procesos repetitivos en sistemas que funcionan solos: conecto modelos como OpenAI, Claude y Gemini con las herramientas que ya usa tu negocio, para que la inteligencia artificial responda, clasifique, calcule y decida con datos reales.</p>
+      <p>No vendo modas ni promesas vacías. Cada proyecto empieza entendiendo qué problema tiene tu empresa, qué tiempo se pierde y qué resultado quieres ver. Después diseño la arquitectura, escribo el código, pruebo cada caso y dejo todo documentado para que puedas crecer sin depender de nadie. Ya sea una tienda online, una clínica, una agencia o un emprendimiento que recién arranca, te ayudo a usar la IA de forma práctica, segura y medible.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="title reveal">LO QUE HAGO</h2>
+    <div class="grid">
+      <div class="card reveal">
+        <div class="ic">🤖</div>
+        <h3>Chatbots inteligentes</h3>
+        <p>Atención al cliente 24/7 en tu web o WhatsApp, conectada a la API de OpenAI o Claude, con memoria de la conversación y respuestas basadas en tu catálogo.</p>
+        <span class="tag">Ej: asistente de ventas</span>
+      </div>
+      <div class="card reveal">
+        <div class="ic">⚙️</div>
+        <h3>Automatizaciones</h3>
+        <p>Clasifico correos, genero respuestas borrador y paso los datos a tu CRM o planilla sin que nadie tenga que copiar y pegar.</p>
+        <span class="tag">Ej: pedidos automáticos</span>
+      </div>
+      <div class="card reveal">
+        <div class="ic">📄</div>
+        <h3>Lectura de documentos</h3>
+        <p>Extraigo datos de facturas, PDFs y fotos con IA y los cargo directo en el sistema que uses, con validación para evitar errores.</p>
+        <span class="tag">Ej: facturas a contabilidad</span>
+      </div>
+      <div class="card reveal">
+        <div class="ic">🧠</div>
+        <h3>Asistentes con tus datos</h3>
+        <p>Sistemas RAG: la IA responde usando tu manual, tu catálogo o el historial de tu empresa, citando la fuente de cada respuesta.</p>
+        <span class="tag">Ej: asistente interno</span>
+      </div>
+      <div class="card reveal">
+        <div class="ic">🎨</div>
+        <h3>Contenido y medios</h3>
+        <p>Generación de textos, imágenes y voz para publicaciones, catálogos y anuncios, con el tono de tu marca.</p>
+        <span class="tag">Ej: posts y banners</span>
+      </div>
+      <div class="card reveal">
+        <div class="ic">🔌</div>
+        <h3>Integraciones a medida</h3>
+        <p>Conecto APIs, webhooks y bases de datos para que tus herramientas se hablen entre sí y la información fluya sola.</p>
+        <span class="tag">Ej: tienda + stock + pagos</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact reveal">
+    <h2 class="title">HABLEMOS</h2>
+    <p>¿Tienes un proyecto o una idea? Escríbeme y te respondo lo antes posible para ver cómo puedo ayudarte.</p>
+    <div class="btns">
+      <a class="btn btn-wa" href="https://wa.me/595987208239" target="_blank" rel="noopener">💬 +595 987 208 239</a>
+      <a class="btn btn-mail" href="mailto:rodrigocc900@gmail.com">✉️ rodrigocc900@gmail.com</a>
+    </div>
+  </section>
+</main>
+
+<footer>© 2027 Rodrigo Cáceres · Hecho con código, IA y ganas</footer>
+
+<script>
+/* ===== Partículas de fondo ===== */
+const cv = document.getElementById('fx'), cx = cv.getContext('2d');
+let W, H, P = [], mx = 0, my = 0, rx = 0, ry = 0;
+const dot = document.querySelector('.dot'), ring = document.querySelector('.ring-c');
+function resize(){
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  P = Array.from({length: Math.min(90, Math.floor(W*H/14000))}, () => ({
+    x: Math.random()*W, y: Math.random()*H,
+    vx: (Math.random()-.5)*.4, vy: (Math.random()-.5)*.4, r: Math.random()*2+.5
+  }));
+}
+addEventListener('resize', resize); resize();
+addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.left = mx + 'px'; dot.style.top = my + 'px';
+});
+function loop(){
+  cx.clearRect(0,0,W,H);
+  P.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x<0||p.x>W) p.vx*=-1;
+    if (p.y<0||p.y>H) p.vy*=-1;
+    const dx = p.x-mx, dy = p.y-my, d = Math.hypot(dx,dy);
+    if (d < 140) { p.x += dx/d*1.5; p.y += dy/d*1.5; }
+    cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    cx.fillStyle = 'rgba(182,255,59,.7)'; cx.fill();
+  });
+  for (let i=0;i<P.length;i++) for (let j=i+1;j<P.length;j++){
+    const a=P[i], b=P[j], d=Math.hypot(a.x-b.x,a.y-b.y);
+    if (d<120){
+      cx.strokeStyle = `rgba(34,211,238,${1-d/120})`; cx.lineWidth=.5;
+      cx.beginPath(); cx.moveTo(a.x,a.y); cx.lineTo(b.x,b.y); cx.stroke();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+/* Anillo que sigue al mouse con retardo */
+function follow(){
+  rx += (mx-rx)*.18; ry += (my-ry)*.18;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(follow);
+}
+follow();
+document.querySelectorAll('a,button,.card').forEach(el => {
+  el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+  el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+});
+
+/* ===== Foto 3D ===== */
+const pw = document.getElementById('pw');
+pw.addEventListener('mousemove', e => {
+  const r = pw.getBoundingClientRect();
+  const x = (e.clientX-r.left)/r.width-.5, y = (e.clientY-r.top)/r.height-.5;
+  pw.style.transform = `perspective(700px) rotateY(${x*30}deg) rotateX(${-y*30}deg)`;
+});
+pw.addEventListener('mouseleave', () => pw.style.transform = '');
+
+/* ===== Texto que se escribe solo ===== */
+const roles = ['Programador con APIs de IA','Integro OpenAI, Claude y Gemini','Automatizo tu negocio con IA'];
+const roleEl = document.getElementById('role');
+let ri=0, ci=0, del=false;
+function type(){
+  const w = roles[ri];
+  roleEl.textContent = w.slice(0,ci);
+  if (!del && ci<w.length){ ci++; setTimeout(type,70); }
+  else if (!del){ del=true; setTimeout(type,1600); }
+  else if (ci>0){ ci--; setTimeout(type,35); }
+  else { del=false; ri=(ri+1)%roles.length; setTimeout(type,300); }
+}
+type();
+
+/* ===== Sonido (generado con Web Audio, sin archivos) ===== */
+let ac = null, muted = false;
+function A(){
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function tone(f, d=.35, t='sine', v=.08, delay=0){
+  if (muted) return;
+  const a = A(), o = a.createOscillator(), g = a.createGain(), s = a.currentTime + delay;
+  o.type = t; o.frequency.setValueAtTime(f, s);
+  g.gain.setValueAtTime(0, s);
+  g.gain.linearRampToValueAtTime(v, s+.02);
+  g.gain.exponentialRampToValueAtTime(.0001, s+d);
+  o.connect(g).connect(a.destination);
+  o.start(s); o.stop(s+d+.05);
+}
+function chime(){ [523,659,784,1046].forEach((f,i) => tone(f,.6,'triangle',.07,i*.09)); }
+function blip(){ tone(880,.08,'square',.03); }
+function whoosh(){
+  if (muted) return;
+  const a = A(), n = Math.floor(a.sampleRate*.35);
+  const buf = a.createBuffer(1,n,a.sampleRate), d = buf.getChannelData(0);
+  for (let i=0;i<n;i++) d[i] = (Math.random()*2-1) * Math.pow(1-i/n, 2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'bandpass';
+  f.frequency.setValueAtTime(400, a.currentTime);
+  f.frequency.exponentialRampToValueAtTime(2400, a.currentTime+.3);
+  g.gain.value = .25;
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+document.querySelectorAll('.card,.btn').forEach(el => el.addEventListener('mouseenter', blip));
+
+/* Intro y botón de sonido */
+document.getElementById('enter').onclick = () => {
+  A(); chime();
+  const intro = document.getElementById('intro');
+  intro.classList.add('gone');
+  setTimeout(() => intro.remove(), 1000);
+};
+const sb = document.getElementById('snd');
+sb.onclick = () => {
+  muted = !muted;
+  sb.textContent = muted ? '🔇' : '🔊';
+  if (!muted){ A(); blip(); }
+};
+
+/* ===== Aparición al hacer scroll ===== */
+const io = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting){
+    e.target.classList.add('in');
+    if (e.target.classList.contains('card') && ac) whoosh();
+    io.unobserve(e.target);
+  }
+}), {threshold: .2});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
